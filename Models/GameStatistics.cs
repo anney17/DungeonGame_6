@@ -2,11 +2,11 @@ namespace DungeonGame.Models;
 
 public class GameStatistics
 {
-    public int RoomsPassed;
-    public int EnemiesDefeated;
-    public int PotionsUsed;
-    public int DamageDealt;
-    public int DamageTaken;
+    public int RoomsPassed { get; private set; }
+    public int EnemiesDefeated { get; private set; }
+    public int PotionsUsed { get; private set; }
+    public int DamageDealt { get; private set; }
+    public int DamageTaken { get; private set; }
 
     public void RegisterRoom() => RoomsPassed++;
     public void RegisterKill() => EnemiesDefeated++;

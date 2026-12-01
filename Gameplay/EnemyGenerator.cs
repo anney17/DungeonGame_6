@@ -27,9 +27,7 @@ public static class EnemyGenerator
     public static Enemy CreateStrong(Random random, double difficulty)
     {
         Enemy enemy = CreateRandom(random, difficulty * 1.5);
-        enemy.Name = "Сильный " + enemy.Name;
-        enemy.ExperienceReward *= 2;
-        enemy.GoldReward *= 2;
+        enemy.MakeStrong();
         return enemy;
     }
 

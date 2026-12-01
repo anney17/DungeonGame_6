@@ -2,21 +2,25 @@ namespace DungeonGame.Models;
 
 public class Enemy
 {
-    public string Name;
-    public int Health;
-    public int MaxHealth;
-    public int Attack;
-    public int Defense;
-    public int ExperienceReward;
-    public int GoldReward;
+    public string Kind { get; }
+    public string Name { get; private set; }
+    public int Health { get; private set; }
+    public int MaxHealth { get; private set; }
+    public int Attack { get; private set; }
+    public int Defense { get; private set; }
+    public int ExperienceReward { get; private set; }
+    public int GoldReward { get; private set; }
 
-    // Поля для яда (Задание 8)
-    public int PoisonTurns;
-    public int PoisonDamage;
+    // Поля для яда
+    public int PoisonTurns { get; private set; }
+    public int PoisonDamage { get; private set; }
+
+    public bool IsAlive => Health > 0;
 
     public Enemy(string name, int health, int attack,
                  int defense, int experienceReward, int goldReward)
     {
+        Kind = name;
         Name = name;
         Health = health;
         MaxHealth = health;
@@ -28,13 +32,8 @@ public class Enemy
         PoisonDamage = 0;
     }
 
-    public bool IsAlive()
-    {
-        return Health > 0;
-    }
-
-    // Урон без учёта брони (ловушка, яд, магия)
-    public void TakeDamage(int damage)
+    // Урон без учёта брони (ловушка, яд, магия) — закрыт для вызова снаружи
+    private void TakeDamage(int damage)
     {
         Health -= damage;
         if (Health < 0)
@@ -63,11 +62,20 @@ public class Enemy
         Attack = (int)(Attack * multiplier);
     }
 
-    // === Яд (Задание 8) ===
-    public void ApplyPoison(int damagePerTurn, int turns)
+    // Делает врага сильным (правило находится внутри самого врага)
+    public void MakeStrong()
+    {
+        Name = "Сильный " + Name;
+        ExperienceReward *= 2;
+        GoldReward *= 2;
+    }
+
+    // === Яд ===
+    public bool ApplyPoison(int damagePerTurn, int turns)
     {
         PoisonDamage = damagePerTurn;
         PoisonTurns = turns;
+        return true;
     }
 
     // Урон ядом в начале хода врага.

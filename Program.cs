@@ -17,9 +17,6 @@ class Program
         double difficulty = ConsoleUI.ChooseDifficulty();
         GameStatistics stats = new GameStatistics();
 
-        //player.Health = 9999;        // бессмертие 
-        //player.Gold = -500;          // отрицательное золото
-        //player.Level();            // уровень без опыта
         Console.WriteLine($"[ТЕСТ] Health = {player.Health}, Gold = {player.Gold}");
 
         RunDungeon(player, stats, difficulty, random);
@@ -251,26 +248,25 @@ class Program
                             GameStatistics stats, Random random)
     {
         ConsoleUI.ShowEnemy(enemy);
-        enemy.PoisonTurns = -3; //проверка
         player.ResetBattleState();
         bool fled = false;
 
-        while (player.IsAlive && enemy.IsAlive() && !fled)
+        while (player.IsAlive && enemy.IsAlive && !fled)
         {
             fled = PlayerTurn(player, enemy, stats, random);
 
-            if (enemy.IsAlive() && !fled)
+            if (enemy.IsAlive && !fled)
             {
                 EnemyTurn(player, enemy, stats);
             }
 
-            if (player.IsAlive && enemy.IsAlive() && !fled)
+            if (player.IsAlive && enemy.IsAlive && !fled)
             {
                 player.EndTurn();
             }
         }
 
-        if (enemy.IsAlive())
+        if (enemy.IsAlive)
         {
             return false;
         }
@@ -350,7 +346,7 @@ class Program
         {
             stats.RegisterDamageDealt(poison);
             Console.WriteLine($"Яд: {enemy.Name} теряет {poison} HP.");
-            if (!enemy.IsAlive())
+            if (!enemy.IsAlive)
             {
                 return;
             }

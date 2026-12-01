@@ -189,7 +189,7 @@ public class Player
                 Mana -= 20;
                 AbilityCooldown = 3;
                 damage = Attack * 2;
-                enemy.TakeDamage(damage);
+                enemy.TakeHit(damage);
                 break;
 
             case HeroClass.Rogue:
