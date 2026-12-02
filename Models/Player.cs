@@ -53,7 +53,7 @@ public class Player
             return Attack;
         }
     }
-
+    public Inventory Inventory { get; }
     public Player(string name, HeroClass heroClass,
                   int health, int attack, int defense,
                   int mana, int potions)
@@ -73,6 +73,7 @@ public class Player
         Mana = mana;
         MaxMana = mana;
         Potions = potions;
+        Inventory = new Inventory(10);
         Gold = 0;
         Level = 1;
         Experience = 0;

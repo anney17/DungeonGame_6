@@ -17,8 +17,6 @@ class Program
         double difficulty = ConsoleUI.ChooseDifficulty();
         GameStatistics stats = new GameStatistics();
 
-        Console.WriteLine($"[ТЕСТ] Health = {player.Health}, Gold = {player.Gold}");
-
         RunDungeon(player, stats, difficulty, random);
 
         ConsoleUI.ShowStatistics(stats);
@@ -58,18 +56,30 @@ class Program
         {
             if (!player.IsAlive) return;
 
-            Console.WriteLine();
-            Console.WriteLine("========================================");
-            Console.WriteLine($"КОМНАТА {room} ИЗ 5");
-            Console.WriteLine("========================================");
-            Console.WriteLine("1 — Продолжить");
-            Console.WriteLine("2 — Покинуть подземелье");
-            int choice = ConsoleUI.ReadChoice(1, 2);
-
-            if (choice == 2)
+            while (true)
             {
-                Console.WriteLine("Вы покинули подземелье.");
-                return;
+                Console.WriteLine();
+                Console.WriteLine("========================================");
+                Console.WriteLine($"КОМНАТА {room} ИЗ 5");
+                Console.WriteLine("========================================");
+                Console.WriteLine("1 — Идти дальше");
+                Console.WriteLine("2 — Открыть инвентарь");
+                Console.WriteLine("3 — Покинуть подземелье");
+                int choice = ConsoleUI.ReadChoice(1, 3);
+
+                if (choice == 2)
+                {
+                    ConsoleUI.ShowInventory(player);
+                    continue;
+                }
+
+                if (choice == 3)
+                {
+                    Console.WriteLine("Вы покинули подземелье.");
+                    return;
+                }
+
+                break;
             }
 
             stats.RegisterRoom();
@@ -177,7 +187,7 @@ class Program
     {
         Random r = new Random();
         Console.WriteLine("Вы нашли сундук!");
-        int reward = r.Next(1, 4);
+        int reward = r.Next(1, 5);
         switch (reward)
         {
             case 1:
@@ -186,11 +196,23 @@ class Program
                 break;
             case 2:
                 player.AddAttack(2);
-                Console.WriteLine($"Награда: золото! Атака: {player.Attack}");
+                Console.WriteLine($"Награда: древний свиток! Атака: {player.Attack}");
                 break;
-            default:
+            case 3:
                 player.AddAttack(4);
                 Console.WriteLine($"Награда: древний артефакт! Атака: {player.Attack}");
+                break;
+            default:
+                Item foundItem = ItemGenerator.CreateRandom(r);
+                Console.WriteLine($"В сундуке лежит предмет: {foundItem.Name} (+{foundItem.Power})!");
+                if (player.Inventory.TryAdd(foundItem))
+                {
+                    Console.WriteLine("Предмет добавлен в рюкзак.");
+                }
+                else
+                {
+                    Console.WriteLine("Рюкзак полон — предмет пришлось оставить.");
+                }
                 break;
         }
     }

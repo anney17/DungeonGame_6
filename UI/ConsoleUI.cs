@@ -1,5 +1,6 @@
 using System;
 using DungeonGame.Models;
+using DungeonGame.Gameplay;
 
 namespace DungeonGame.UI;
 
@@ -98,6 +99,30 @@ public static class ConsoleUI
         }
         Console.WriteLine("Вы выбрали сложную сложность.");
         return 1.3;
+    }
+
+    // === Инвентарь ===
+    public static void ShowInventory(Player player)
+    {
+        Console.WriteLine();
+        Console.WriteLine("========================================");
+        Console.WriteLine($"   ИНВЕНТАРЬ ({player.Inventory.Count}/{player.Inventory.Capacity})");
+        Console.WriteLine("========================================");
+
+        List<Item> items = player.Inventory.GetItems();
+        if (items.Count == 0)
+        {
+            Console.WriteLine("Рюкзак пуст.");
+        }
+        else
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                Item item = items[i];
+                string bonusLabel = item.Type == ItemType.Weapon ? "Атака" : "Защита";
+                Console.WriteLine($"{i + 1}. {item.Name} ({bonusLabel} +{item.Power}, цена: {item.Price})");
+            }
+        }
     }
 
     // === Враг ===
