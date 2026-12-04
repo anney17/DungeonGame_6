@@ -35,12 +35,21 @@ class Program
         {
             case HeroClass.Warrior:
                 player = new Player(name, heroClass, 120, 18, 10, 0, 3);
+                Item starterSword = new Item("Старый меч", ItemType.Weapon, 2, 10);
+                player.Inventory.TryAdd(starterSword);
+                player.Equip(starterSword);
                 break;
             case HeroClass.Mage:
                 player = new Player(name, heroClass, 80, 25, 4, 60, 5);
+                Item starterStaff = new Item("Ученический посох", ItemType.Weapon, 2, 10);
+                player.Inventory.TryAdd(starterStaff);
+                player.Equip(starterStaff);
                 break;
             default:
                 player = new Player(name, heroClass, 100, 21, 6, 0, 3);
+                Item starterDagger = new Item("Ржавый кинжал", ItemType.Weapon, 2, 10);
+                player.Inventory.TryAdd(starterDagger);
+                player.Equip(starterDagger);
                 break;
         }
 
@@ -70,6 +79,20 @@ class Program
                 if (choice == 2)
                 {
                     ConsoleUI.ShowInventory(player);
+                    List<Item> items = player.Inventory.GetItems();
+                    if (items.Count > 0)
+                    {
+                        Console.WriteLine($"Введите номер предмета чтобы надеть (0 — назад):");
+                        int itemChoice = ConsoleUI.ReadChoice(0, items.Count);
+                        if (itemChoice > 0)
+                        {
+                            Item selected = items[itemChoice - 1];
+                            if (player.Equip(selected))
+                            {
+                                Console.WriteLine($"Вы надели: {selected.Name}!");
+                            }
+                        }
+                    }
                     continue;
                 }
 
@@ -162,7 +185,7 @@ class Program
                 break;
 
             case RoomType.Merchant:
-                ProcessMerchant(player);
+                ProcessMerchant(player, random);
                 break;
         }
     }
@@ -187,18 +210,22 @@ class Program
     {
         Random r = new Random();
         Console.WriteLine("Вы нашли сундук!");
-        int reward = r.Next(1, 5);
+        int reward = r.Next(1, 6);
         switch (reward)
         {
             case 1:
-                player.AddPotion();
-                Console.WriteLine($"Награда: зелье! Теперь зелий: {player.Potions}");
+                player.Inventory.AddConsumable(ConsumableNames.HealthPotion, 1);
+                Console.WriteLine($"Награда: {ConsumableNames.HealthPotion}! Всего зелий: {player.Inventory.GetConsumableCount(ConsumableNames.HealthPotion)}");
                 break;
             case 2:
+                player.Inventory.AddConsumable(ConsumableNames.Bomb, 1);
+                Console.WriteLine($"Награда: {ConsumableNames.Bomb}! Всего бомб: {player.Inventory.GetConsumableCount(ConsumableNames.Bomb)}");
+                break;
+            case 3:
                 player.AddAttack(2);
                 Console.WriteLine($"Награда: древний свиток! Атака: {player.Attack}");
                 break;
-            case 3:
+            case 4:
                 player.AddAttack(4);
                 Console.WriteLine($"Награда: древний артефакт! Атака: {player.Attack}");
                 break;
@@ -225,30 +252,49 @@ class Program
         Console.WriteLine($"Восстановлено {healed} здоровья. Здоровье: {player.Health}/{player.MaxHealth}");
     }
 
-    // === Торговец (Задание 9) ===
-    static void ProcessMerchant(Player player)
+    // === Торговец ===
+    static void ProcessMerchant(Player player, Random random)
     {
+        Item itemForSale = ItemGenerator.CreateRandom(random);
+        string bonusText = itemForSale.Type == ItemType.Weapon ? "Атака" : "Защита";
+
         Console.WriteLine("В комнате вас встречает торговец.");
         Console.WriteLine($"Ваше золото: {player.Gold}");
-        Console.WriteLine("1 — Купить зелье (10 золота)");
-        Console.WriteLine("2 — Купить увеличение атаки (15 золота)");
-        Console.WriteLine("3 — Уйти");
-        int choice = ConsoleUI.ReadChoice(1, 3);
 
+        Console.WriteLine("1 — Купить зелье лечения (10 золота)");
+        Console.WriteLine("2 — Купить бомбу (15 золота)");
+        Console.WriteLine("3 — Купить усиление атаки (15 золота)");
+        Console.WriteLine($"4 — Купить предмет: {itemForSale.Name} ({bonusText} +{itemForSale.Power}, {itemForSale.Price} золота)");
+        Console.WriteLine("5 — Уйти");
+
+        int choice = ConsoleUI.ReadChoice(1, 5);
         switch (choice)
         {
             case 1:
                 if (player.TrySpendGold(10))
                 {
-                    player.AddPotion();
-                    Console.WriteLine($"Вы купили зелье! Зелий: {player.Potions}");
+                    player.Inventory.AddConsumable(ConsumableNames.HealthPotion, 1);
+                    Console.WriteLine($"Вы купили {ConsumableNames.HealthPotion}! Зелий: {player.Inventory.GetConsumableCount(ConsumableNames.HealthPotion)}");
                 }
                 else
                 {
                     Console.WriteLine("Недостаточно золота.");
                 }
                 break;
+
             case 2:
+                if (player.TrySpendGold(15))
+                {
+                    player.Inventory.AddConsumable(ConsumableNames.Bomb, 1);
+                    Console.WriteLine($"Вы купили {ConsumableNames.Bomb}! Бомб: {player.Inventory.GetConsumableCount(ConsumableNames.Bomb)}");
+                }
+                else
+                {
+                    Console.WriteLine("Недостаточно золота.");
+                }
+                break;
+
+            case 3:
                 if (player.TrySpendGold(15))
                 {
                     player.AddAttack(3);
@@ -259,6 +305,25 @@ class Program
                     Console.WriteLine("Недостаточно золота.");
                 }
                 break;
+
+            case 4:
+                if (player.Inventory.IsFull)
+                {
+                    Console.WriteLine("Рюкзак полон — некуда положить предмет.");
+                    break;
+                }
+
+                if (player.TrySpendGold(itemForSale.Price))
+                {
+                    player.Inventory.TryAdd(itemForSale);
+                    Console.WriteLine($"Вы купили «{itemForSale.Name}»! Предмет добавлен в рюкзак.");
+                }
+                else
+                {
+                    Console.WriteLine("Недостаточно золота.");
+                }
+                break;
+
             default:
                 Console.WriteLine("Вы ушли от торговца.");
                 break;
@@ -306,7 +371,7 @@ class Program
     {
         ConsoleUI.ShowBattleStatus(player, enemy);
         ConsoleUI.ShowBattleMenu(player.Class, player.AbilityCooldown);
-        int choice = ConsoleUI.ReadChoice(1, 5);
+        int choice = ConsoleUI.ReadChoice(1, 6);
 
         if (choice == 1)
         {
@@ -342,7 +407,7 @@ class Program
             Console.WriteLine("Вы сбежали из боя.");
             return true;
         }
-        else // 5
+        else if (choice == 5)
         {
             if (player.CanUseAbility())
             {
@@ -353,6 +418,19 @@ class Program
             else
             {
                 Console.WriteLine("Способность пока недоступна.");
+            }
+        }
+        else // 6 — Бросить бомбу
+        {
+            if (player.Inventory.UseConsumable(ConsumableNames.Bomb))
+            {
+                int damage = enemy.TakeHit(25);
+                stats.RegisterDamageDealt(damage);
+                Console.WriteLine($"Вы бросили бомбу! Нанесено {damage} урона.");
+            }
+            else
+            {
+                Console.WriteLine("У вас нет бомб!");
             }
         }
 

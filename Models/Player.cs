@@ -14,7 +14,6 @@ public class Player
     public int Defense { get; private set; }
     public int Mana { get; private set; }
     public int MaxMana { get; private set; }
-    public int Potions { get; private set; }
 
     public int Gold
     {
@@ -42,17 +41,67 @@ public class Player
 
     public bool IsAlive => Health > 0;
 
+    public Item? Weapon { get; private set; }
+    public Item? Armor { get; private set; }
+
+    public int TotalDefense
+    {
+        get
+        {
+            int defense = Defense;
+            if (Armor != null)
+            {
+                defense += Armor.Power;
+            }
+            return defense;
+        }
+    }
+
+    public bool Equip(Item item)
+    {
+        if (!Inventory.Remove(item))
+        {
+            return false;
+        }
+
+        if (item.Type == ItemType.Weapon)
+        {
+            if (Weapon != null)
+            {
+                Inventory.TryAdd(Weapon);
+            }
+            Weapon = item;
+        }
+        else
+        {
+            if (Armor != null)
+            {
+                Inventory.TryAdd(Armor);
+            }
+            Armor = item;
+        }
+
+        return true;
+    }
     public int TotalAttack
     {
         get
         {
+            int attack = Attack;
+            if (Weapon != null)
+            {
+                attack += Weapon.Power;
+            }
             if (RageTurns > 0)
             {
-                return Attack * 3 / 2;
+                attack = attack * 3 / 2;
             }
-            return Attack;
+            return attack;
         }
     }
+
+  
+
     public Inventory Inventory { get; }
     public Player(string name, HeroClass heroClass,
                   int health, int attack, int defense,
@@ -72,8 +121,8 @@ public class Player
         Defense = defense;
         Mana = mana;
         MaxMana = mana;
-        Potions = potions;
         Inventory = new Inventory(10);
+        Inventory.AddConsumable(ConsumableNames.HealthPotion, potions);
         Gold = 0;
         Level = 1;
         Experience = 0;
@@ -101,7 +150,7 @@ public class Player
     // после удара защита снимается; урон не меньше 1.
     public int TakeHit(int attackPower)
     {
-        int damage = attackPower - Defense;
+        int damage = attackPower - TotalDefense;
         if (IsDefending)
         {
             damage /= 2;
@@ -131,15 +180,14 @@ public class Player
     // Если зелья есть и здоровье не максимальное — тратит зелье и лечит на 30.
     public bool UsePotion()
     {
-        if (Potions <= 0)
+        if (Health == MaxHealth)
         {
             return false;
         }
-        if (Health >= MaxHealth)
+        if (!Inventory.UseConsumable(ConsumableNames.HealthPotion))
         {
             return false;
         }
-        Potions--;
         Heal(30);
         return true;
     }
@@ -279,11 +327,4 @@ public class Player
         }
     }
 
-    public void AddPotion(int amount = 1)
-    {
-        if (amount > 0)
-        {
-            Potions += amount;
-        }
-    }
 }

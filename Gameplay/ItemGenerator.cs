@@ -12,10 +12,10 @@ public static class ItemGenerator
     {
         List<Item> pool = new List<Item>
         {
-            new Item("Железный меч", ItemType.Weapon, 5, 40),
-            new Item("Боевой топор", ItemType.Weapon, 8, 70),
-            new Item("Кожаная броня", ItemType.Armor, 3, 35),
-            new Item("Кольчуга", ItemType.Armor, 6, 65)
+            new Item("Железный меч", ItemType.Weapon, 5, 20),
+            new Item("Боевой топор", ItemType.Weapon, 8, 15),
+            new Item("Кожаная броня", ItemType.Armor, 3, 10),
+            new Item("Кольчуга", ItemType.Armor, 6, 20)
         };
 
         int index = random.Next(pool.Count);

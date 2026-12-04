@@ -60,13 +60,18 @@ public static class ConsoleUI
         Console.WriteLine();
         Console.WriteLine("-----Характеристики-----");
         Console.WriteLine($"Здоровье = {player.Health}/{player.MaxHealth}");
-        Console.WriteLine($"Атака = {player.Attack}");
-        Console.WriteLine($"Защита = {player.Defense}");
+        string weaponText = player.Weapon != null ? $"{player.Weapon.Name} (+{player.Weapon.Power})" : "нет";
+        string armorText = player.Armor != null ? $"{player.Armor.Name} (+{player.Armor.Power})" : "нет";
+        Console.WriteLine($"Оружие = {weaponText}");
+        Console.WriteLine($"Броня = {armorText}");
+        Console.WriteLine($"Атака = {player.TotalAttack} (база {player.Attack})");
+        Console.WriteLine($"Защита = {player.TotalDefense} (база {player.Defense})");
         if (player.Class == HeroClass.Mage)
         {
             Console.WriteLine($"Мана = {player.Mana}/{player.MaxMana}");
         }
-        Console.WriteLine($"Зелья = {player.Potions}");
+        int potionsCount = player.Inventory.GetConsumableCount(ConsumableNames.HealthPotion);
+        Console.WriteLine($"Зелья лечения = {potionsCount}");
         Console.WriteLine($"Золото = {player.Gold}");
         Console.WriteLine($"Уровень {player.Level} (опыт {player.Experience} / {player.Level * 100})");
     }
@@ -123,6 +128,20 @@ public static class ConsoleUI
                 Console.WriteLine($"{i + 1}. {item.Name} ({bonusLabel} +{item.Power}, цена: {item.Price})");
             }
         }
+        Dictionary<string, int> consumables = player.Inventory.GetConsumables();
+        Console.WriteLine();
+        Console.WriteLine("--- Расходники ---");
+        if (consumables.Count == 0)
+        {
+            Console.WriteLine("Расходников нет.");
+        }
+        else
+        {
+            foreach (KeyValuePair<string, int> pair in consumables)
+            {
+                Console.WriteLine($"{pair.Key} x{pair.Value}");
+            }
+        }
     }
 
     // === Враг ===
@@ -144,7 +163,9 @@ public static class ConsoleUI
             Console.WriteLine($"Мана: {player.Mana} / {player.MaxMana}");
         }
         Console.WriteLine($"{enemy.Name}: {enemy.Health} / {enemy.MaxHealth} HP");
-        Console.WriteLine($"Зелий: {player.Potions}");
+        int potionsCount = player.Inventory.GetConsumableCount(ConsumableNames.HealthPotion);
+        int bombsCount = player.Inventory.GetConsumableCount(ConsumableNames.Bomb);
+        Console.WriteLine($"Зелий лечения: {potionsCount} | Бомб: {bombsCount}");
     }
 
     public static void ShowBattleMenu(HeroClass heroClass, int cooldown)
@@ -157,6 +178,7 @@ public static class ConsoleUI
         string abilityName = GetAbilityName(heroClass);
         string status = cooldown > 0 ? $"через {cooldown} хода" : "готово";
         Console.WriteLine($"5 — {abilityName} ({status})");
+        Console.WriteLine("6 — Бросить бомбу");
     }
 
     public static string GetAbilityName(HeroClass heroClass)
