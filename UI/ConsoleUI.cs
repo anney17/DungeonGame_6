@@ -151,6 +151,25 @@ public static class ConsoleUI
         Console.WriteLine($"HP: {enemy.Health} / {enemy.MaxHealth}");
         Console.WriteLine($"Атака: {enemy.Attack}");
         Console.WriteLine($"Броня: {enemy.Defense}");
+
+        HashSet<EffectType> immunities = enemy.GetImmunities();
+        if (immunities.Count > 0)
+        {
+            List<string> names = new List<string>();
+            foreach (EffectType type in immunities)
+            {
+                string label = type switch
+                {
+                    EffectType.Poison => "яд",
+                    EffectType.Fire => "огонь",
+                    EffectType.Stun => "оглушение",
+                    _ => type.ToString()
+                };
+                names.Add(label);
+            }
+            Console.WriteLine($"Иммунитет: {string.Join(", ", names)}");
+        }
+
     }
 
     // === Бой ===
@@ -219,7 +238,21 @@ public static class ConsoleUI
         Console.WriteLine($"Использовано зелий: {stats.PotionsUsed}");
         Console.WriteLine($"Нанесено урона: {stats.DamageDealt}");
         Console.WriteLine($"Получено урона: {stats.DamageTaken}");
+        Dictionary<string, int> killsByKind = stats.GetKillsByKind();
         Console.WriteLine("========================================");
+        if (killsByKind.Count > 0)
+        {
+            List<string> parts = new List<string>();
+            foreach (KeyValuePair<string, int> pair in killsByKind)
+            {
+                parts.Add($"{pair.Key} — {pair.Value}");
+            }
+            Console.WriteLine($"Победы по видам: {string.Join(", ", parts)}");
+        }
+        else
+        {
+            Console.WriteLine("Победы по видам: пока нет");
+        }
     }
 
     // === Финал ===

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DungeonGame.Models;
 
 public class Enemy
@@ -73,6 +75,10 @@ public class Enemy
     // === Яд ===
     public bool ApplyPoison(int damagePerTurn, int turns)
     {
+        if (IsImmuneTo(EffectType.Poison))
+        {
+            return false;
+        }
         PoisonDamage = damagePerTurn;
         PoisonTurns = turns;
         return true;
@@ -89,5 +95,31 @@ public class Enemy
         PoisonTurns--;
         TakeDamage(PoisonDamage);
         return PoisonDamage;
+    }
+
+    private HashSet<EffectType> immunities = new HashSet<EffectType>();
+
+    public void AddImmunity(EffectType type)
+    {
+        immunities.Add(type);
+    }
+
+    public bool IsImmuneTo(EffectType type) => immunities.Contains(type);
+
+    public HashSet<EffectType> GetImmunities()
+    {
+        return new HashSet<EffectType>(immunities);
+    }
+
+    // Урон стихией: броня не учитывается,
+    // при иммунитете урона нет. Возвращает фактический урон.
+    public int TakeElementalDamage(int damage, EffectType type)
+    {
+        if (IsImmuneTo(type))
+        {
+            return 0;
+        }
+        TakeDamage(damage);
+        return damage;
     }
 }

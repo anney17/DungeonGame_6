@@ -234,11 +234,10 @@ public class Player
                 break;
 
             case HeroClass.Mage:
-                // Огненный шар: урон = атака × 2 без учёта брони; стоит 20 маны
+                // Огненный шар: стихийный урон огнем = атака × 2 без учёта брони; стоит 20 маны
                 Mana -= 20;
                 AbilityCooldown = 3;
-                damage = Attack * 2;
-                enemy.TakeHit(damage);
+                damage = enemy.TakeElementalDamage(Attack * 2, EffectType.Fire);
                 break;
 
             case HeroClass.Rogue:
@@ -326,5 +325,4 @@ public class Player
             Attack += amount;
         }
     }
-
 }

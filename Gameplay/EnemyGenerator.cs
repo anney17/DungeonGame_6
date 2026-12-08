@@ -7,7 +7,7 @@ public static class EnemyGenerator
     public static Enemy CreateRandom(Random random, double difficulty)
     {
         Enemy enemy;
-        int type = random.Next(1, 4);
+        int type = random.Next(1, 5);
         if (type == 1)
         {
             enemy = new Enemy("Гоблин", 40, 8, 2, 20, 5);
@@ -16,9 +16,15 @@ public static class EnemyGenerator
         {
             enemy = new Enemy("Орк", 70, 12, 4, 35, 10);
         }
-        else
+        else if (type == 3)
         {
             enemy = new Enemy("Скелет", 100, 16, 6, 50, 15);
+            enemy.AddImmunity(EffectType.Poison);
+        }
+        else
+        {
+            enemy = new Enemy("Огненный дух", 60, 14, 0, 45, 12);
+            enemy.AddImmunity(EffectType.Fire);
         }
         enemy.ApplyDifficulty(difficulty);
         return enemy;

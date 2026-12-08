@@ -16,11 +16,15 @@ class Program
         Player player = CreateCharacter();
         double difficulty = ConsoleUI.ChooseDifficulty();
         GameStatistics stats = new GameStatistics();
+        Bestiary bestiary = new Bestiary(5);
 
-        RunDungeon(player, stats, difficulty, random);
+        RunDungeon(player, stats, bestiary, difficulty, random);
 
         ConsoleUI.ShowStatistics(stats);
+        Console.WriteLine($"Бестиарий: {bestiary.SeenCount} из {bestiary.TotalKinds}");
         ConsoleUI.FinishGame(player);
+
+        
     }
 
     // === Создание персонажа ===
@@ -57,9 +61,10 @@ class Program
         return player;
     }
 
+
     // === Прохождение подземелья ===
     static void RunDungeon(Player player, GameStatistics stats,
-                           double difficulty, Random random)
+                           Bestiary bestiary, double difficulty, Random random)
     {
         for (int room = 1; room <= 5; room++)
         {
@@ -109,7 +114,7 @@ class Program
             RoomType roomType = GenerateRoom(random);
             Console.WriteLine("Вы открываете дверь...");
 
-            ProcessRoom(roomType, player, stats, difficulty, random);
+            ProcessRoom(roomType, player, stats, bestiary, difficulty, random);
             if (!player.IsAlive) return;
         }
 
@@ -121,7 +126,7 @@ class Program
         Console.WriteLine("В глубине подземелья появляется Хранитель Тьмы!");
 
         Enemy boss = EnemyGenerator.CreateBoss(difficulty);
-        bool won = StartBattle(player, boss, stats, random);
+        bool won = StartBattle(player, boss, stats, bestiary, random);
 
         if (won)
         {
@@ -148,8 +153,8 @@ class Program
 
     // === Обработка комнаты ===
     static void ProcessRoom(RoomType roomType, Player player,
-                            GameStatistics stats, double difficulty,
-                            Random random)
+                            GameStatistics stats, Bestiary bestiary,
+                            double difficulty, Random random)
     {
         switch (roomType)
         {
@@ -158,19 +163,19 @@ class Program
                 break;
 
             case RoomType.Enemy:
-            {
-                Enemy enemy = EnemyGenerator.CreateRandom(random, difficulty);
-                StartBattle(player, enemy, stats, random);
-                break;
-            }
+                {
+                    Enemy enemy = EnemyGenerator.CreateRandom(random, difficulty);
+                    StartBattle(player, enemy, stats, bestiary, random);
+                    break;
+                }
 
             case RoomType.StrongEnemy:
-            {
-                Enemy enemy = EnemyGenerator.CreateStrong(random, difficulty);
-                Console.WriteLine("Это сильный противник!");
-                StartBattle(player, enemy, stats, random);
-                break;
-            }
+                {
+                    Enemy enemy = EnemyGenerator.CreateStrong(random, difficulty);
+                    Console.WriteLine("Это сильный противник!");
+                    StartBattle(player, enemy, stats, bestiary, random);
+                    break;
+                }
 
             case RoomType.Trap:
                 ProcessTrap(player, stats);
@@ -189,7 +194,7 @@ class Program
                 break;
         }
     }
-
+    
     // === Ловушка ===
     static void ProcessTrap(Player player, GameStatistics stats)
     {
@@ -332,8 +337,13 @@ class Program
 
     // === Бой ===
     static bool StartBattle(Player player, Enemy enemy,
-                            GameStatistics stats, Random random)
+                            GameStatistics stats, Bestiary bestiary, Random random)
     {
+        if (bestiary.Register(enemy))
+        {
+            Console.WriteLine("Новый враг! Запись добавлена в бестиарий");
+        }
+
         ConsoleUI.ShowEnemy(enemy);
         player.ResetBattleState();
         bool fled = false;
@@ -358,7 +368,7 @@ class Program
             return false;
         }
 
-        stats.RegisterKill();
+        stats.RegisterKill(enemy);
         player.AddGold(enemy.GoldReward);
         bool levelUp = player.AddExperience(enemy.ExperienceReward);
         ConsoleUI.ShowReward(player, enemy, levelUp);
@@ -424,9 +434,16 @@ class Program
         {
             if (player.Inventory.UseConsumable(ConsumableNames.Bomb))
             {
-                int damage = enemy.TakeHit(25);
+                int damage = enemy.TakeElementalDamage(25, EffectType.Fire);
                 stats.RegisterDamageDealt(damage);
-                Console.WriteLine($"Вы бросили бомбу! Нанесено {damage} урона.");
+                if (damage == 0)
+                {
+                    Console.WriteLine("Вы бросили бомбу, но враг невосприимчив к огню! Урон: 0.");
+                }
+                else
+                {
+                    Console.WriteLine($"Вы бросили бомбу! Нанесено {damage} урона огнём.");
+                }
             }
             else
             {
