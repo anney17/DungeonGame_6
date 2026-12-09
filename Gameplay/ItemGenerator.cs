@@ -15,7 +15,7 @@ public static class ItemGenerator
             new Item("Железный меч", ItemType.Weapon, 5, 20),
             new Item("Боевой топор", ItemType.Weapon, 8, 15),
             new Item("Кожаная броня", ItemType.Armor, 3, 10),
-            new Item("Кольчуга", ItemType.Armor, 6, 20)
+            new Item("Кольчуга", ItemType.Armor, 6, 20, ItemRarity.Rare)
         };
 
         int index = random.Next(pool.Count);

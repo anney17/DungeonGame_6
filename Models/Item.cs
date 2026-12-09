@@ -10,12 +10,15 @@ public class Item
     public ItemType Type { get; }
     public int Power { get; }      // бонус к атаке или броне
     public int Price { get; }
-
-    public Item(string name, ItemType type, int power, int price)
+    public ItemRarity Rarity { get; }
+    
+    public Item(string name, ItemType type, int power, int price,
+                ItemRarity rarity = ItemRarity.Common)
     {
         Name = name;
         Type = type;
         Power = power;
         Price = price;
+        Rarity = rarity;
     }
 }

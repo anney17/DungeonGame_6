@@ -226,6 +226,41 @@ public static class ConsoleUI
         }
     }
 
+    public static void ShowBossTrophy(Item trophy)
+    {
+        string rarityName;
+        switch (trophy.Rarity)
+        {
+            case ItemRarity.Rare:
+                rarityName = "редкий";
+                break;
+            case ItemRarity.Epic:
+                rarityName = "эпический";
+                break;
+            case ItemRarity.Legendary:
+                rarityName = "легендарный";
+                break;
+            default:
+                rarityName = "обычный";
+                break;
+        }
+
+        Console.WriteLine($"За победу: {trophy.Name} ({rarityName}).");
+    }
+
+    public static void ShowTrophyResult(Item trophy, bool added)
+    {
+        if (added)
+        {
+            Console.WriteLine($"В рюкзак добавлен: {trophy.Name}.");
+        }
+        else
+        {
+            Console.WriteLine("Рюкзак полон.");
+            Console.WriteLine($"Трофей не получен: {trophy.Name}.");
+        }
+    }
+
     // === Статистика ===
     public static void ShowStatistics(GameStatistics stats)
     {

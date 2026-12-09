@@ -66,7 +66,7 @@ class Program
     static void RunDungeon(Player player, GameStatistics stats,
                            Bestiary bestiary, double difficulty, Random random)
     {
-        for (int room = 1; room <= 5; room++)
+        for (int room = 1; room <=5; room++)
         {
             if (!player.IsAlive) return;
 
@@ -117,7 +117,7 @@ class Program
             ProcessRoom(roomType, player, stats, bestiary, difficulty, random);
             if (!player.IsAlive) return;
         }
-
+       
         // Финальный босс
         Console.WriteLine();
         Console.WriteLine("========================================");
@@ -125,11 +125,15 @@ class Program
         Console.WriteLine("========================================");
         Console.WriteLine("В глубине подземелья появляется Хранитель Тьмы!");
 
-        Enemy boss = EnemyGenerator.CreateBoss(difficulty);
+        BossEnemy boss = EnemyGenerator.CreateBoss(difficulty);
+        ConsoleUI.ShowBossTrophy(boss.Trophy);
         bool won = StartBattle(player, boss, stats, bestiary, random);
 
         if (won)
         {
+            Item trophy = boss.Trophy;
+            bool added = player.Inventory.TryAdd(trophy);
+            ConsoleUI.ShowTrophyResult(trophy, added);
             Console.WriteLine();
             Console.WriteLine("========================================");
             Console.WriteLine("                ПОБЕДА!");
@@ -335,7 +339,9 @@ class Program
         }
     }
 
+   
     // === Бой ===
+
     static bool StartBattle(Player player, Enemy enemy,
                             GameStatistics stats, Bestiary bestiary, Random random)
     {

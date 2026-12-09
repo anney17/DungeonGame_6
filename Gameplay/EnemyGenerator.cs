@@ -37,9 +37,10 @@ public static class EnemyGenerator
         return enemy;
     }
 
-    public static Enemy CreateBoss(double difficulty)
+    public static BossEnemy CreateBoss(double difficulty)
     {
-        Enemy boss = new Enemy("Хранитель Тьмы", 150, 20, 8, 200, 100);
+        Item trophy = new Item("Демонический клинок - Вразумитель", ItemType.Weapon, 10, 100, ItemRarity.Epic);
+        BossEnemy boss = new BossEnemy("Хранитель Тьмы", 150, 20, 8, 200, 100, trophy);
         boss.ApplyDifficulty(difficulty);
         return boss;
     }
